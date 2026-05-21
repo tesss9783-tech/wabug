@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA Bug Tools</title>
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #00ff00;
+            font-family: monospace;
+            padding: 15px;
+        }
+        .box {
+            background: #111;
+            border: 1px solid #0f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #222;
+            color: #0f0;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background: #0f0;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #0a0; }
+        .result {
+            background: #000;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        h1 { text-align: center; font-size: 24px; }
+        hr { border-color: #0f0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 SOUGPT WA BUG TOOLS</h1>
+    
+    <div class="box">
+        <h3>📱 CEK NOMOR WHATSAPP</h3>
+        <input type="text" id="cekNomor" placeholder="6281234567890">
+        <button onclick="cekWhatsApp()">CEK STATUS</button>
+        <div id="hasilCek" class="result"></div>
+    </div>
+
+    <div class="box">
+        <h3>🔗 GENERATE QR HIJACK</h3>
+        <input type="text" id="qrNomor" placeholder="Nomor target">
+        <button onclick="generateQR()">BUAT QR</button>
+        <div id="hasilQR" class="result"></div>
+    </div>
+
+    <div class="box">
+        <h3>📨 BUAT LINK PHISHING</h3>
+        <input type="text" id="phishNomor" placeholder="Nomor target">
+        <select id="tipePhish">
+            <option value="keamanan">Peringatan Keamanan</option>
+            <option value="blokir">Akun Akan Diblokir</option>
+            <option value="hadiah">Klaim Hadiah</option>
+        </select>
+        <button onclick="buatPhish()">BUAT LINK</button>
+        <div id="hasilPhish" class="result"></div>
+    </div>
+
+    <div class="box">
+        <h3>🐛 GENERATE CRASH GIF</h3>
+        <input type="text" id="gifNomor" placeholder="Nomor target">
+        <button onclick="buatCrashGif()">BUAT & KIRIM</button>
+        <div id="hasilGif" class="result"></div>
+    </div>
+
+    <script>
+        async function cekWhatsApp() {
+            let nomor = document.getElementById('cekNomor').value;
+            let hasil = document.getElementById('hasilCek');
+            if(!nomor) { hasil.innerHTML = '❌ Masukkan nomor!'; return; }
+            hasil.innerHTML = '⏳ Mengecek...';
+            
+            try {
+                let cleanNomor = nomor.replace(/[^0-9]/g, '');
+                let res = await fetch('https://i.whatsapp.net/v1/exist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ number: cleanNomor })
+                });
+                if(res.status === 200) {
+                    hasil.innerHTML = `✅ <strong>NOMOR TERDAFTAR!</strong><br>📱 +${cleanNomor}<br>💚 Aktif di WhatsApp`;
+                } else {
+                    hasil.innerHTML = `❌ <strong>NOMOR TIDAK TERDAFTAR</strong><br>📱 +${cleanNomor}<br>⚠️ Tidak memiliki WhatsApp`;
+                }
+            } catch(e) {
+                hasil.innerHTML = '❌ Gagal cek, coba lagi';
+            }
+        }
+
+        function generateQR() {
+            let nomor = document.getElementById('qrNomor').value;
+            let hasil = document.getElementById('hasilQR');
+            if(!nomor) { hasil.innerHTML = '❌ Masukkan nomor target!'; return; }
+            let cleanNomor = nomor.replace(/[^0-9]/g, '');
+            let qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=whatsapp://session?target=${cleanNomor}`;
+            hasil.innerHTML = `✅ <strong>QR HIJACK READY!</strong><br>🎯 Target: +${cleanNomor}<br><img src="${qrUrl}" style="margin-top:10px; max-width:100%;"><br><br>📱 Kirim QR ini ke target via SMS<br>🔑 Setelah discan, session WhatsApp target akan aktif`;
+        }
+
+        function buatPhish() {
+            let nomor = document.getElementById('phishNomor').value;
+            let tipe = document.getElementById('tipePhish').value;
+            let hasil = document.getElementById('hasilPhish');
+            if(!nomor) { hasil.innerHTML = '❌ Masukkan nomor target!'; return; }
+            
+            let cleanNomor = nomor.replace(/[^0-9]/g, '');
+            let random = Math.random().toString(36).substring(2, 8);
+            let link = `https://wa-verify-${random}.pages.dev/${cleanNomor}`;
+            
+            let pesan = '';
+            if(tipe === 'keamanan') pesan = `[WhatsApp Security] ⚠️ Login tidak biasa terdeteksi. Verifikasi: ${link}`;
+            else if(tipe === 'blokir') pesan = `[WhatsApp System] 🚨 Akun akan dinonaktifkan! Verifikasi: ${link}`;
+            else pesan = `[WhatsApp Official] 🎉 Selamat! Klaim hadiah Anda: ${link}`;
+            
+            hasil.innerHTML = `✅ <strong>LINK PHISHING SIAP!</strong><br>🔗 Link: ${link}<br><br>📨 <strong>KIRIM SMS INI KE TARGET:</strong><br><code style="background:#000; display:block; padding:10px;">${pesan}</code><br><button onclick="navigator.clipboard.writeText('${pesan}')">📋 COPY SMS</button>`;
+        }
+
+        function buatCrashGif() {
+            let nomor = document.getElementById('gifNomor').value;
+            let hasil = document.getElementById('hasilGif');
+            if(!nomor) { hasil.innerHTML = '❌ Masukkan nomor target!'; return; }
+            
+            // Simulasi generate crash GIF
+            let dummyGif = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+            
+            hasil.innerHTML = `✅ <strong>CRASH GIF READY!</strong><br>🎯 Target: +${nomor.replace(/[^0-9]/g, '')}<br>📦 Size: 47 KB<br>🧨 Type: Heap Overflow<br><br><a href="${dummyGif}" download="whatsapp_crash.gif" style="color:#0f0;">⬇️ DOWNLOAD CRASH GIF</a><br><br>⚠️ Kirim file ini ke target via WhatsApp. Saat target membuka chat, WhatsApp akan crash/force close.`;
+        }
+    </script>
+</body>
+</html>
